@@ -270,16 +270,28 @@ def auth_logout(provider):
     click.echo(f"⚠ {provider.capitalize()} API key removed.")
 
 
+def _format_credential_status(env_name, stored_key):
+    """Display a masked effective credential, using the runtime's env-first precedence."""
+    env_key = os.getenv(env_name)
+    if env_key:
+        return f"{cfgmod.mask_key(env_key)} (environment)"
+    if stored_key:
+        return f"{cfgmod.mask_key(stored_key)} (config)"
+    return cfgmod.mask_key(None)
+
+
 @auth.command("status")
 def auth_status():
-    """Show active provider and masked API key status for all providers."""
+    """Show active provider and masked effective API key status for all providers."""
     cfg = cfgmod.load_config()
     active = cfg.get("active_provider")
     for p in cfgmod.SUPPORTED_PROVIDERS:
-        key = cfg.get("providers", {}).get(p, {}).get("api_key")
+        stored = cfg.get("providers", {}).get(p, {}).get("api_key")
+        status = _format_credential_status(f"{p.upper()}_API_KEY", stored)
         marker = " (active)" if p == active else ""
-        click.echo(f"{p.capitalize():<8} : {cfgmod.mask_key(key)}{marker}")
-    click.echo(f"{'Github':<8} : {cfgmod.mask_key(cfg.get('github_token'))}")
+        click.echo(f"{p.capitalize():<8} : {status}{marker}")
+    status = _format_credential_status("GITHUB_TOKEN", cfg.get("github_token"))
+    click.echo(f"{'Github':<8} : {status}")
     click.echo(f"Config   : {cfgmod.CONFIG_FILE}")
 
 
