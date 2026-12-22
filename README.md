@@ -286,6 +286,9 @@ Churn supports multiple AI providers — switch anytime with `churn config provi
 
 Keys can also be set via environment variables instead of `churn auth login`:
 `GEMINI_API_KEY`, `GROQ_API_KEY`, `OPENAI_API_KEY` — these take precedence over stored keys.
+`churn auth status` shows the masked effective credential and its source
+(`environment` or `config`), including for `GITHUB_TOKEN`. An empty environment
+variable falls back to the saved value; an absent credential appears as `(not set)`.
 
 > **Why bring your own key?** The CLI is fully open source and runs entirely on your
 > machine — Churn never sees or stores your code. Since it's *your* key making the API
